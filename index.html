@@ -26,8 +26,8 @@
             background: white;
             border-radius: 20px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 20px;
-            max-width: 600px;
+            padding: 25px;
+            max-width: 650px;
             width: 100%;
         }
 
@@ -42,7 +42,7 @@
 
         .score-info {
             display: flex;
-            gap: 30px;
+            gap: 25px;
         }
 
         .score-info div {
@@ -51,44 +51,134 @@
 
         .score-info span {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             color: #666;
             text-transform: uppercase;
             letter-spacing: 1px;
+            margin-bottom: 4px;
         }
 
         .score-info strong {
-            font-size: 24px;
+            font-size: 22px;
             color: #333;
         }
 
-        .restart-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+        .score-info .high-score strong {
+            color: #f39c12;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
             border: none;
-            padding: 10px 25px;
-            border-radius: 25px;
-            font-size: 14px;
+            border-radius: 20px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .restart-btn:hover {
+        .start-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .pause-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #ff8f00 100%);
+            color: white;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .control-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .difficulty-section label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .diff-btn {
+            padding: 8px 18px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .diff-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .diff-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
         }
 
         .game-area {
             display: flex;
             justify-content: center;
             margin-bottom: 20px;
+            position: relative;
         }
 
         canvas {
             border: 3px solid #333;
             border-radius: 10px;
             background: #1a1a1a;
+        }
+
+        .pause-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px 50px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .pause-overlay h3 {
+            color: #ffc107;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .pause-overlay p {
+            color: #fff;
+            font-size: 14px;
         }
 
         .instructions {
@@ -101,13 +191,12 @@
         .instructions p {
             color: #666;
             font-size: 14px;
-            margin-bottom: 5px;
+            margin-bottom: 10px;
         }
 
         .instructions .keys {
             display: inline-flex;
             gap: 10px;
-            margin-top: 10px;
         }
 
         .instructions .key {
@@ -138,7 +227,7 @@
             border-radius: 20px;
             padding: 40px;
             text-align: center;
-            max-width: 400px;
+            max-width: 420px;
             width: 90%;
             animation: slideUp 0.3s ease;
         }
@@ -158,7 +247,7 @@
 
         .modal p {
             color: #666;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             font-size: 16px;
         }
 
@@ -166,6 +255,13 @@
             font-size: 32px;
             font-weight: bold;
             color: #667eea;
+        }
+
+        .modal .new-record {
+            color: #f39c12;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 10px;
         }
 
         @keyframes fadeIn {
@@ -176,6 +272,15 @@
         @keyframes slideUp {
             from { transform: translateY(30px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .high-score strong {
+            animation: pulse 2s infinite;
         }
     </style>
 </head>
@@ -195,12 +300,33 @@
                     <span>分数</span>
                     <strong id="score">0</strong>
                 </div>
+                <div class="high-score">
+                    <span>最高分</span>
+                    <strong id="highScore">0</strong>
+                </div>
             </div>
-            <button class="restart-btn" onclick="restartGame()">重新开始</button>
+            <div class="game-controls">
+                <button class="control-btn start-btn" id="startBtn" onclick="startGame()">开始</button>
+                <button class="control-btn pause-btn" id="pauseBtn" onclick="togglePause()" disabled>暂停</button>
+                <button class="control-btn restart-btn" onclick="restartGame()">重新开始</button>
+            </div>
+        </div>
+        
+        <div class="difficulty-section">
+            <label>难度选择</label>
+            <div class="difficulty-selector">
+                <button class="diff-btn active" data-size="9" data-steps="30">简单</button>
+                <button class="diff-btn" data-size="15" data-steps="50">中等</button>
+                <button class="diff-btn" data-size="21" data-steps="80">困难</button>
+            </div>
         </div>
         
         <div class="game-area">
             <canvas id="mazeCanvas" width="400" height="400"></canvas>
+            <div class="pause-overlay" id="pauseOverlay" style="display: none;">
+                <h3>⏸️ 游戏暂停</h3>
+                <p>按空格键或点击继续按钮恢复游戏</p>
+            </div>
         </div>
         
         <div class="instructions">
@@ -210,6 +336,7 @@
                 <span class="key">A</span>
                 <span class="key">S</span>
                 <span class="key">D</span>
+                <span class="key" style="margin-left: 15px;">空格</span>
             </div>
             <div class="keys" style="margin-top: 5px;">
                 <span class="key">↑</span>
@@ -224,15 +351,18 @@
         const canvas = document.getElementById('mazeCanvas');
         const ctx = canvas.getContext('2d');
         
-        const MAZE_SIZE = 15;
-        const CELL_SIZE = canvas.width / MAZE_SIZE;
-        const MAX_STEPS = 50;
+        let MAZE_SIZE = 15;
+        let MAX_STEPS = 50;
+        let CELL_SIZE = canvas.width / MAZE_SIZE;
         
         let maze = [];
         let playerPos = { x: 0, y: 0 };
         let exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
         let steps = 0;
         let gameOver = false;
+        let isPaused = false;
+        let isStarted = false;
+        let highScore = parseInt(localStorage.getItem('mazeHighScore') || '0');
         
         function initMaze() {
             maze = [];
@@ -330,7 +460,7 @@
         }
         
         function movePlayer(dx, dy) {
-            if (gameOver) return;
+            if (gameOver || !isStarted || isPaused) return;
             
             const newX = playerPos.x + dx;
             const newY = playerPos.y + dy;
@@ -358,10 +488,15 @@
             if (playerPos.x === exitPos.x && playerPos.y === exitPos.y) {
                 gameOver = true;
                 const finalScore = (MAX_STEPS - steps) * 10;
-                showModal(true, finalScore);
+                if (finalScore > highScore) {
+                    highScore = finalScore;
+                    localStorage.setItem('mazeHighScore', highScore.toString());
+                    document.getElementById('highScore').textContent = highScore;
+                }
+                showModal(true, finalScore, finalScore >= highScore);
             } else if (steps >= MAX_STEPS) {
                 gameOver = true;
-                showModal(false, 0);
+                showModal(false, 0, false);
             }
         }
         
@@ -371,7 +506,7 @@
             document.getElementById('score').textContent = Math.max(0, (MAX_STEPS - steps) * 10);
         }
         
-        function showModal(success, score) {
+        function showModal(success, score, isNewRecord) {
             const overlay = document.createElement('div');
             overlay.className = 'modal-overlay';
             
@@ -382,7 +517,8 @@
                 <h2>${success ? '🎉 恭喜通关！' : '😢 游戏结束'}</h2>
                 <p>${success ? '你成功找到了出口！' : '步数已用尽，再试一次吧！'}</p>
                 ${success ? `<p>最终得分: <span class="final-score">${score}</span></p>` : ''}
-                <button class="restart-btn" style="margin-top: 10px;" onclick="restartGame(); document.querySelector('.modal-overlay').remove();">
+                ${isNewRecord ? `<p class="new-record">🏆 新纪录！</p>` : ''}
+                <button class="control-btn restart-btn" style="margin-top: 10px;" onclick="restartGame(); document.querySelector('.modal-overlay').remove();">
                     重新开始
                 </button>
             `;
@@ -391,18 +527,77 @@
             document.body.appendChild(overlay);
         }
         
+        function startGame() {
+            if (!isStarted || gameOver) {
+                initMaze();
+                generateMaze(0, 0);
+                playerPos = { x: 0, y: 0 };
+                exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
+                steps = 0;
+                gameOver = false;
+                isPaused = false;
+                isStarted = true;
+                
+                document.getElementById('startBtn').textContent = '继续';
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('pauseOverlay').style.display = 'none';
+                
+                updateUI();
+                drawMaze();
+            }
+        }
+        
+        function togglePause() {
+            if (!isStarted || gameOver) return;
+            
+            isPaused = !isPaused;
+            document.getElementById('pauseOverlay').style.display = isPaused ? 'block' : 'none';
+            document.getElementById('pauseBtn').textContent = isPaused ? '继续' : '暂停';
+        }
+        
         function restartGame() {
+            const diffBtns = document.querySelectorAll('.diff-btn');
+            let activeDiff = Array.from(diffBtns).find(btn => btn.classList.contains('active'));
+            MAZE_SIZE = parseInt(activeDiff.dataset.size);
+            MAX_STEPS = parseInt(activeDiff.dataset.steps);
+            CELL_SIZE = canvas.width / MAZE_SIZE;
+            
             initMaze();
             generateMaze(0, 0);
             playerPos = { x: 0, y: 0 };
             exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
             steps = 0;
             gameOver = false;
+            isPaused = false;
+            isStarted = true;
+            
+            document.getElementById('startBtn').textContent = '继续';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('pauseBtn').textContent = '暂停';
+            document.getElementById('pauseOverlay').style.display = 'none';
+            
             updateUI();
             drawMaze();
         }
         
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        
         document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && isStarted && !gameOver) {
+                e.preventDefault();
+                togglePause();
+                return;
+            }
+            
+            if (isPaused) return;
+            
             switch (e.key) {
                 case 'ArrowUp':
                 case 'w':
@@ -431,7 +626,11 @@
             }
         });
         
-        restartGame();
+        document.getElementById('highScore').textContent = highScore;
+        
+        initMaze();
+        generateMaze(0, 0);
+        drawMaze();
     </script>
 </body>
 </html>
