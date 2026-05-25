@@ -78,7 +78,8 @@
 
         .score-info {
             display: flex;
-            gap: 15px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .score-info div {
@@ -87,15 +88,15 @@
 
         .score-info span {
             display: block;
-            font-size: 10px;
+            font-size: 9px;
             color: #666;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
         }
 
         .score-info strong {
-            font-size: 18px;
+            font-size: 16px;
             color: #333;
             transition: transform 0.3s ease, color 0.3s ease;
         }
@@ -106,6 +107,11 @@
 
         .score-info .high-score strong {
             color: #f39c12;
+        }
+
+        .score-info .optimal strong {
+            color: #6c757d;
+            font-size: 14px;
         }
 
         @keyframes scoreBump {
@@ -472,6 +478,18 @@
             animation: scoreReveal 0.8s ease;
         }
 
+        .modal .stats {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .modal .efficiency {
+            font-size: 13px;
+            color: var(--success-color);
+            margin-top: 8px;
+        }
+
         @keyframes scoreReveal {
             0% { transform: scale(0); opacity: 0; }
             60% { transform: scale(1.2); }
@@ -618,11 +636,15 @@
                 </div>
                 <div>
                     <span>剩余</span>
-                    <strong id="remaining">50</strong>
+                    <strong id="remaining">100</strong>
                 </div>
                 <div>
                     <span>分数</span>
                     <strong id="score">0</strong>
+                </div>
+                <div class="optimal">
+                    <span>最优</span>
+                    <strong id="optimal">?</strong>
                 </div>
                 <div class="high-score">
                     <span>最高分</span>
@@ -640,9 +662,9 @@
         <div class="difficulty-section">
             <label>难度选择</label>
             <div class="difficulty-selector">
-                <button class="diff-btn active" data-size="9" data-steps="30">简单</button>
-                <button class="diff-btn" data-size="15" data-steps="50">中等</button>
-                <button class="diff-btn" data-size="21" data-steps="80">困难</button>
+                <button class="diff-btn active" data-size="9" data-steps="60">简单</button>
+                <button class="diff-btn" data-size="15" data-steps="120">中等</button>
+                <button class="diff-btn" data-size="21" data-steps="200">困难</button>
             </div>
         </div>
         
@@ -685,9 +707,10 @@
         const canvas = document.getElementById('mazeCanvas');
         const ctx = canvas.getContext('2d');
         
-        let MAZE_SIZE = 15;
-        let MAX_STEPS = 50;
+        let MAZE_SIZE = 9;
+        let MAX_STEPS = 60;
         let CELL_SIZE = canvas.width / MAZE_SIZE;
+        let optimalSteps = 0;
         
         let maze = [];
         let playerPos = { x: 0, y: 0 };
@@ -783,9 +806,10 @@
             localStorage.setItem('mazeLeaderboard', JSON.stringify(leaderboard));
         }
         
-        function addScore(score) {
+        function addScore(score, stepsTaken) {
             const entry = {
                 score: score,
+                steps: stepsTaken,
                 date: new Date().toLocaleDateString('zh-CN', { 
                     month: 'short', 
                     day: 'numeric',
@@ -863,6 +887,41 @@
                 const j = Math.floor(Math.random() * (i + 1));
                 [array[i], array[j]] = [array[j], array[i]];
             }
+        }
+        
+        function findOptimalPath() {
+            const queue = [{ x: 0, y: 0, dist: 0 }];
+            const visited = new Set();
+            visited.add('0,0');
+            
+            const directions = [
+                { dx: 0, dy: -1, wall: 'top' },
+                { dx: 1, dy: 0, wall: 'right' },
+                { dx: 0, dy: 1, wall: 'bottom' },
+                { dx: -1, dy: 0, wall: 'left' }
+            ];
+            
+            while (queue.length > 0) {
+                const current = queue.shift();
+                
+                if (current.x === MAZE_SIZE - 1 && current.y === MAZE_SIZE - 1) {
+                    return current.dist;
+                }
+                
+                for (const dir of directions) {
+                    const nx = current.x + dir.dx;
+                    const ny = current.y + dir.dy;
+                    const key = `${nx},${ny}`;
+                    
+                    if (nx >= 0 && nx < MAZE_SIZE && ny >= 0 && ny < MAZE_SIZE && 
+                        !visited.has(key) && !maze[current.y][current.x].walls[dir.wall]) {
+                        visited.add(key);
+                        queue.push({ x: nx, y: ny, dist: current.dist + 1 });
+                    }
+                }
+            }
+            
+            return -1;
         }
         
         function getColors() {
@@ -1176,8 +1235,8 @@
         function checkWin() {
             if (playerPos.x === exitPos.x && playerPos.y === exitPos.y) {
                 gameOver = true;
-                const finalScore = (MAX_STEPS - steps) * 10;
-                addScore(finalScore);
+                const finalScore = Math.max(0, (MAX_STEPS - steps + optimalSteps) * 10);
+                addScore(finalScore, steps);
                 if (finalScore > highScore) {
                     highScore = finalScore;
                     localStorage.setItem('mazeHighScore', highScore.toString());
@@ -1200,8 +1259,8 @@
             const scoreEl = document.getElementById('score');
             
             stepsEl.textContent = steps;
-            remainingEl.textContent = MAX_STEPS - steps;
-            scoreEl.textContent = Math.max(0, (MAX_STEPS - steps) * 10);
+            remainingEl.textContent = Math.max(0, MAX_STEPS - steps);
+            scoreEl.textContent = Math.max(0, (MAX_STEPS - steps + optimalSteps) * 10);
             
             stepsEl.classList.add('bump');
             remainingEl.classList.add('bump');
@@ -1222,11 +1281,16 @@
             modal.className = `modal ${success ? 'success' : 'fail'}`;
             
             const leaderboardHTML = renderLeaderboard();
+            const efficiency = success ? Math.round((optimalSteps / steps) * 100) : 0;
             
             modal.innerHTML = `
                 <h2>${success ? '🎉 恭喜通关！' : '😢 游戏结束'}</h2>
                 <p>${success ? '你成功找到了出口！' : '步数已用尽，再试一次吧！'}</p>
-                ${success ? `<p>最终得分: <span class="final-score">${score}</span></p>` : ''}
+                ${success ? `
+                    <p>最终得分: <span class="final-score">${score}</span></p>
+                    <p class="stats">用时 ${steps} 步 (最优 ${optimalSteps} 步)</p>
+                    <p class="efficiency">效率: ${efficiency}%</p>
+                ` : ''}
                 ${isNewRecord ? `<p class="new-record">🏆 新纪录！</p>` : ''}
                 <div class="leaderboard-section">
                     <h3>🏅 排行榜</h3>
@@ -1257,6 +1321,9 @@
                 particles = [];
                 trailParticles = [];
                 gameEndParticles = [];
+                
+                optimalSteps = findOptimalPath();
+                document.getElementById('optimal').textContent = optimalSteps > 0 ? optimalSteps : '?';
                 
                 document.getElementById('startBtn').textContent = '继续';
                 document.getElementById('startBtn').disabled = false;
@@ -1301,6 +1368,9 @@
             particles = [];
             trailParticles = [];
             gameEndParticles = [];
+            
+            optimalSteps = findOptimalPath();
+            document.getElementById('optimal').textContent = optimalSteps > 0 ? optimalSteps : '?';
             
             document.getElementById('startBtn').textContent = '继续';
             document.getElementById('startBtn').disabled = false;
