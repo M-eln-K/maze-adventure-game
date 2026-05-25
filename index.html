@@ -97,10 +97,20 @@
         .score-info strong {
             font-size: 18px;
             color: #333;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .score-info strong.bump {
+            animation: scoreBump 0.3s ease;
         }
 
         .score-info .high-score strong {
             color: #f39c12;
+        }
+
+        @keyframes scoreBump {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
         }
 
         .game-controls {
@@ -115,7 +125,7 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.3s ease;
         }
 
         .start-btn {
@@ -142,6 +152,10 @@
         .control-btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:active {
+            transform: translateY(0) scale(0.95);
         }
 
         .control-btn.active {
@@ -177,7 +191,7 @@
             font-size: 11px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
         }
 
         .diff-btn:hover {
@@ -189,6 +203,7 @@
             background: linear-gradient(135deg, var(--accent-color) 0%, #764ba2 100%);
             border-color: var(--accent-color);
             color: white;
+            transform: scale(1.05);
         }
 
         .skin-section {
@@ -218,18 +233,19 @@
             border: 2px solid #ddd;
             border-radius: 50%;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s ease;
             position: relative;
         }
 
         .skin-btn:hover {
-            transform: scale(1.1);
+            transform: scale(1.15);
             border-color: var(--accent-color);
         }
 
         .skin-btn.active {
             border-color: var(--accent-color);
-            transform: scale(1.1);
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
         }
 
         .skin-btn.active::after {
@@ -282,6 +298,7 @@
             border-radius: 15px;
             text-align: center;
             z-index: 10;
+            animation: fadeIn 0.3s ease;
         }
 
         .pause-overlay h3 {
@@ -312,7 +329,7 @@
             font-size: 24px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -320,7 +337,7 @@
         }
 
         .touch-btn:active {
-            transform: scale(0.95);
+            transform: scale(0.9);
             background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
         }
 
@@ -389,8 +406,11 @@
             align-items: center;
             justify-content: center;
             z-index: 1000;
-            animation: fadeIn 0.3s ease;
             padding: 20px;
+        }
+
+        .modal-overlay.fade-in {
+            animation: fadeIn 0.3s ease;
         }
 
         .modal {
@@ -400,9 +420,29 @@
             text-align: center;
             max-width: 380px;
             width: 100%;
-            animation: slideUp 0.3s ease;
             max-height: 90vh;
             overflow-y: auto;
+        }
+
+        .modal.success {
+            animation: successBounce 0.6s ease;
+        }
+
+        .modal.fail {
+            animation: failShake 0.5s ease;
+        }
+
+        @keyframes successBounce {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(5deg); }
+            70% { transform: scale(0.95) rotate(-3deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        @keyframes failShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
         }
 
         .modal h2 {
@@ -412,6 +452,7 @@
 
         .modal.success h2 {
             color: var(--success-color);
+            animation: pulse 0.5s ease 3;
         }
 
         .modal.fail h2 {
@@ -428,6 +469,13 @@
             font-size: 28px;
             font-weight: bold;
             color: var(--accent-color);
+            animation: scoreReveal 0.8s ease;
+        }
+
+        @keyframes scoreReveal {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
         }
 
         .modal .new-record {
@@ -435,6 +483,12 @@
             font-weight: bold;
             font-size: 16px;
             margin-top: 8px;
+            animation: newRecordGlow 1s ease infinite alternate;
+        }
+
+        @keyframes newRecordGlow {
+            from { text-shadow: 0 0 5px #f39c12; }
+            to { text-shadow: 0 0 20px #f39c12, 0 0 30px #ffd700; }
         }
 
         .leaderboard-section {
@@ -465,6 +519,18 @@
             border-radius: 8px;
             margin-bottom: 6px;
             font-size: 13px;
+            animation: slideIn 0.3s ease backwards;
+        }
+
+        .leaderboard li:nth-child(1) { animation-delay: 0.1s; }
+        .leaderboard li:nth-child(2) { animation-delay: 0.2s; }
+        .leaderboard li:nth-child(3) { animation-delay: 0.3s; }
+        .leaderboard li:nth-child(4) { animation-delay: 0.4s; }
+        .leaderboard li:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
 
         .leaderboard li:first-child {
@@ -510,11 +576,12 @@
             color: #666;
             font-size: 12px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s ease;
         }
 
         .clear-leaderboard:hover {
             background: #e9ecef;
+            transform: scale(1.05);
         }
 
         @keyframes fadeIn {
@@ -522,18 +589,22 @@
             to { opacity: 1; }
         }
 
-        @keyframes slideUp {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
         @keyframes pulse {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            50% { transform: scale(1.1); }
         }
 
         .high-score strong {
             animation: pulse 2s infinite;
+        }
+
+        .game-container {
+            animation: containerFadeIn 0.5s ease;
+        }
+
+        @keyframes containerFadeIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
     </style>
 </head>
@@ -630,6 +701,15 @@
         let audioContext = null;
         let currentSkin = 'default';
         let leaderboard = [];
+        
+        let animatedPlayerPos = { x: 0, y: 0 };
+        let targetPlayerPos = { x: 0, y: 0 };
+        let isAnimating = false;
+        let particles = [];
+        let trailParticles = [];
+        let gameEndParticles = [];
+        let exitPulse = 0;
+        let animationFrame = null;
         
         function initAudio() {
             if (!audioContext) {
@@ -795,10 +875,158 @@
             };
         }
         
+        function createParticle(x, y, color, type = 'normal') {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = type === 'win' ? 2 + Math.random() * 3 : 1 + Math.random() * 2;
+            return {
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                decay: type === 'win' ? 0.015 : 0.03,
+                size: type === 'win' ? 3 + Math.random() * 4 : 2 + Math.random() * 3,
+                color: color,
+                type: type
+            };
+        }
+        
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.life -= p.decay;
+                
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            
+            for (let i = trailParticles.length - 1; i >= 0; i--) {
+                const p = trailParticles[i];
+                p.life -= 0.05;
+                p.size *= 0.95;
+                
+                if (p.life <= 0) {
+                    trailParticles.splice(i, 1);
+                }
+            }
+            
+            for (let i = gameEndParticles.length - 1; i >= 0; i--) {
+                const p = gameEndParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.type === 'win' ? -0.05 : 0.1;
+                p.life -= p.decay;
+                p.size *= 0.98;
+                
+                if (p.life <= 0) {
+                    gameEndParticles.splice(i, 1);
+                }
+            }
+        }
+        
+        function drawParticles() {
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            
+            trailParticles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.life * 0.5;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            
+            gameEndParticles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.restore();
+            });
+        }
+        
+        function spawnWinParticles() {
+            const colors = ['#FFD700', '#FFA500', '#FF6347', '#00FF00', '#00BFFF', '#FF69B4'];
+            for (let i = 0; i < 100; i++) {
+                const x = playerPos.x * CELL_SIZE + CELL_SIZE / 2;
+                const y = playerPos.y * CELL_SIZE + CELL_SIZE / 2;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                gameEndParticles.push(createParticle(x, y, color, 'win'));
+            }
+        }
+        
+        function spawnFailParticles() {
+            const colors = ['#FF0000', '#8B0000', '#A52A2A', '#696969'];
+            for (let i = 0; i < 50; i++) {
+                const x = playerPos.x * CELL_SIZE + CELL_SIZE / 2;
+                const y = playerPos.y * CELL_SIZE + CELL_SIZE / 2;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                gameEndParticles.push(createParticle(x, y, color, 'fail'));
+            }
+        }
+        
+        function animatePlayer() {
+            const dx = targetPlayerPos.x - animatedPlayerPos.x;
+            const dy = targetPlayerPos.y - animatedPlayerPos.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance > 0.1) {
+                animatedPlayerPos.x += dx * 0.25;
+                animatedPlayerPos.y += dy * 0.25;
+                isAnimating = true;
+                
+                if (Math.random() < 0.3) {
+                    const colors = getColors();
+                    trailParticles.push({
+                        x: animatedPlayerPos.x * CELL_SIZE + CELL_SIZE / 2,
+                        y: animatedPlayerPos.y * CELL_SIZE + CELL_SIZE / 2,
+                        size: CELL_SIZE / 5,
+                        life: 0.5,
+                        color: colors.player
+                    });
+                }
+            } else {
+                animatedPlayerPos.x = targetPlayerPos.x;
+                animatedPlayerPos.y = targetPlayerPos.y;
+                isAnimating = false;
+            }
+        }
+        
         function drawMaze() {
             const colors = getColors();
             ctx.fillStyle = colors.bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            exitPulse += 0.05;
+            const exitGlow = 0.5 + Math.sin(exitPulse) * 0.3;
+            
+            ctx.shadowBlur = 15 + Math.sin(exitPulse) * 5;
+            ctx.shadowColor = colors.exit;
+            ctx.fillStyle = colors.exit;
+            ctx.globalAlpha = exitGlow;
+            ctx.beginPath();
+            ctx.arc(exitPos.x * CELL_SIZE + CELL_SIZE / 2, exitPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
             
             ctx.strokeStyle = colors.wall;
             ctx.lineWidth = 2;
@@ -836,25 +1064,48 @@
                 }
             }
             
-            ctx.fillStyle = colors.exit;
-            ctx.beginPath();
-            ctx.arc(exitPos.x * CELL_SIZE + CELL_SIZE / 2, exitPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
-            ctx.fill();
+            updateParticles();
+            drawParticles();
             
+            if (isAnimating) {
+                animatePlayer();
+            }
+            
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = colors.player;
             ctx.fillStyle = colors.player;
             ctx.beginPath();
-            ctx.arc(playerPos.x * CELL_SIZE + CELL_SIZE / 2, playerPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
+            ctx.arc(animatedPlayerPos.x * CELL_SIZE + CELL_SIZE / 2, animatedPlayerPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
             ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            const innerGlow = 0.6 + Math.sin(exitPulse * 1.5) * 0.2;
+            ctx.fillStyle = 'rgba(255, 255, 255, ' + innerGlow + ')';
+            ctx.beginPath();
+            ctx.arc(animatedPlayerPos.x * CELL_SIZE + CELL_SIZE / 2 - CELL_SIZE / 8, animatedPlayerPos.y * CELL_SIZE + CELL_SIZE / 2 - CELL_SIZE / 8, CELL_SIZE / 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (!gameOver) {
+                animationFrame = requestAnimationFrame(drawMaze);
+            }
         }
         
         function movePlayer(dx, dy) {
-            if (gameOver || !isStarted || isPaused) return;
+            if (gameOver || !isStarted || isPaused || isAnimating) return;
             
             const newX = playerPos.x + dx;
             const newY = playerPos.y + dy;
             
             if (newX < 0 || newX >= MAZE_SIZE || newY < 0 || newY >= MAZE_SIZE) {
                 playWallSound();
+                const colors = getColors();
+                for (let i = 0; i < 3; i++) {
+                    particles.push(createParticle(
+                        (playerPos.x + 0.5) * CELL_SIZE,
+                        (playerPos.y + 0.5) * CELL_SIZE,
+                        colors.wall
+                    ));
+                }
                 return;
             }
             
@@ -862,28 +1113,62 @@
             
             if (dx === 1 && currentCell.walls.right) {
                 playWallSound();
+                const colors = getColors();
+                for (let i = 0; i < 3; i++) {
+                    particles.push(createParticle(
+                        (playerPos.x + 1) * CELL_SIZE,
+                        (playerPos.y + 0.5) * CELL_SIZE,
+                        colors.wall
+                    ));
+                }
                 return;
             }
             if (dx === -1 && currentCell.walls.left) {
                 playWallSound();
+                const colors = getColors();
+                for (let i = 0; i < 3; i++) {
+                    particles.push(createParticle(
+                        playerPos.x * CELL_SIZE,
+                        (playerPos.y + 0.5) * CELL_SIZE,
+                        colors.wall
+                    ));
+                }
                 return;
             }
             if (dy === 1 && currentCell.walls.bottom) {
                 playWallSound();
+                const colors = getColors();
+                for (let i = 0; i < 3; i++) {
+                    particles.push(createParticle(
+                        (playerPos.x + 0.5) * CELL_SIZE,
+                        (playerPos.y + 1) * CELL_SIZE,
+                        colors.wall
+                    ));
+                }
                 return;
             }
             if (dy === -1 && currentCell.walls.top) {
                 playWallSound();
+                const colors = getColors();
+                for (let i = 0; i < 3; i++) {
+                    particles.push(createParticle(
+                        (playerPos.x + 0.5) * CELL_SIZE,
+                        playerPos.y * CELL_SIZE,
+                        colors.wall
+                    ));
+                }
                 return;
             }
             
             playerPos.x = newX;
             playerPos.y = newY;
+            targetPlayerPos.x = newX;
+            targetPlayerPos.y = newY;
             steps++;
             playMoveSound();
             
             updateUI();
-            drawMaze();
+            isAnimating = true;
             
             checkWin();
         }
@@ -899,23 +1184,39 @@
                     document.getElementById('highScore').textContent = highScore;
                 }
                 playWinSound();
-                showModal(true, finalScore, finalScore >= highScore);
+                spawnWinParticles();
+                setTimeout(() => showModal(true, finalScore, finalScore >= highScore), 1000);
             } else if (steps >= MAX_STEPS) {
                 gameOver = true;
                 playFailSound();
-                showModal(false, 0, false);
+                spawnFailParticles();
+                setTimeout(() => showModal(false, 0, false), 1000);
             }
         }
         
         function updateUI() {
-            document.getElementById('steps').textContent = steps;
-            document.getElementById('remaining').textContent = MAX_STEPS - steps;
-            document.getElementById('score').textContent = Math.max(0, (MAX_STEPS - steps) * 10);
+            const stepsEl = document.getElementById('steps');
+            const remainingEl = document.getElementById('remaining');
+            const scoreEl = document.getElementById('score');
+            
+            stepsEl.textContent = steps;
+            remainingEl.textContent = MAX_STEPS - steps;
+            scoreEl.textContent = Math.max(0, (MAX_STEPS - steps) * 10);
+            
+            stepsEl.classList.add('bump');
+            remainingEl.classList.add('bump');
+            scoreEl.classList.add('bump');
+            
+            setTimeout(() => {
+                stepsEl.classList.remove('bump');
+                remainingEl.classList.remove('bump');
+                scoreEl.classList.remove('bump');
+            }, 300);
         }
         
         function showModal(success, score, isNewRecord) {
             const overlay = document.createElement('div');
-            overlay.className = 'modal-overlay';
+            overlay.className = 'modal-overlay fade-in';
             
             const modal = document.createElement('div');
             modal.className = `modal ${success ? 'success' : 'fail'}`;
@@ -947,10 +1248,15 @@
                 generateMaze(0, 0);
                 playerPos = { x: 0, y: 0 };
                 exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
+                animatedPlayerPos = { x: 0, y: 0 };
+                targetPlayerPos = { x: 0, y: 0 };
                 steps = 0;
                 gameOver = false;
                 isPaused = false;
                 isStarted = true;
+                particles = [];
+                trailParticles = [];
+                gameEndParticles = [];
                 
                 document.getElementById('startBtn').textContent = '继续';
                 document.getElementById('startBtn').disabled = false;
@@ -958,8 +1264,12 @@
                 document.getElementById('pauseOverlay').style.display = 'none';
                 
                 updateUI();
-                drawMaze();
                 playStartSound();
+                
+                if (animationFrame) {
+                    cancelAnimationFrame(animationFrame);
+                }
+                drawMaze();
             }
         }
         
@@ -982,10 +1292,15 @@
             generateMaze(0, 0);
             playerPos = { x: 0, y: 0 };
             exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
+            animatedPlayerPos = { x: 0, y: 0 };
+            targetPlayerPos = { x: 0, y: 0 };
             steps = 0;
             gameOver = false;
             isPaused = false;
             isStarted = true;
+            particles = [];
+            trailParticles = [];
+            gameEndParticles = [];
             
             document.getElementById('startBtn').textContent = '继续';
             document.getElementById('startBtn').disabled = false;
@@ -994,8 +1309,12 @@
             document.getElementById('pauseOverlay').style.display = 'none';
             
             updateUI();
-            drawMaze();
             playStartSound();
+            
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            drawMaze();
         }
         
         function changeSkin(skin) {
@@ -1008,7 +1327,6 @@
             
             currentSkin = skin;
             localStorage.setItem('mazeSkin', skin);
-            drawMaze();
         }
         
         document.querySelectorAll('.diff-btn').forEach(btn => {
