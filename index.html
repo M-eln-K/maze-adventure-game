@@ -5,6 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>迷宫冒险游戏</title>
     <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --player-color: #007bff;
+            --exit-color: #28a745;
+            --wall-color: #fff;
+            --maze-bg: #1a1a1a;
+            --accent-color: #667eea;
+            --success-color: #28a745;
+            --fail-color: #dc3545;
+        }
+
+        :root.skin-neon {
+            --bg-gradient: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            --player-color: #00ff88;
+            --exit-color: #ff00ff;
+            --wall-color: #00ffff;
+            --maze-bg: #0a0a0a;
+            --accent-color: #00ff88;
+            --success-color: #00ff88;
+            --fail-color: #ff4444;
+        }
+
+        :root.skin-sunset {
+            --bg-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --player-color: #ffd700;
+            --exit-color: #ff6b6b;
+            --wall-color: #ffe4e1;
+            --maze-bg: #2d2d2d;
+            --accent-color: #f5576c;
+            --success-color: #28a745;
+            --fail-color: #dc3545;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,13 +46,14 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--bg-gradient);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            transition: background 0.5s ease;
         }
 
         .game-container {
@@ -93,7 +127,12 @@
         }
 
         .restart-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--accent-color) 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .sound-btn {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
             color: white;
         }
 
@@ -102,11 +141,15 @@
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
         }
 
+        .control-btn.active {
+            box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.3);
+        }
+
         .difficulty-section {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             padding: 15px;
             background: #f8f9fa;
             border-radius: 12px;
@@ -135,14 +178,78 @@
         }
 
         .diff-btn:hover {
-            border-color: #667eea;
-            color: #667eea;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
         }
 
         .diff-btn.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-color: #667eea;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #764ba2 100%);
+            border-color: var(--accent-color);
             color: white;
+        }
+
+        .skin-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .skin-section label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .skin-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .skin-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .skin-btn:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-color);
+        }
+
+        .skin-btn.active {
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .skin-btn.active::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .skin-default {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .skin-neon-btn {
+            background: linear-gradient(135deg, #0f0c29 0%, #00ff88 50%, #ff00ff 100%);
+        }
+
+        .skin-sunset-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
         }
 
         .game-area {
@@ -155,7 +262,8 @@
         canvas {
             border: 3px solid #333;
             border-radius: 10px;
-            background: #1a1a1a;
+            background: var(--maze-bg);
+            transition: background 0.5s ease;
         }
 
         .pause-overlay {
@@ -238,11 +346,11 @@
         }
 
         .modal.success h2 {
-            color: #28a745;
+            color: var(--success-color);
         }
 
         .modal.fail h2 {
-            color: #dc3545;
+            color: var(--fail-color);
         }
 
         .modal p {
@@ -254,7 +362,7 @@
         .modal .final-score {
             font-size: 32px;
             font-weight: bold;
-            color: #667eea;
+            color: var(--accent-color);
         }
 
         .modal .new-record {
@@ -309,6 +417,7 @@
                 <button class="control-btn start-btn" id="startBtn" onclick="startGame()">开始</button>
                 <button class="control-btn pause-btn" id="pauseBtn" onclick="togglePause()" disabled>暂停</button>
                 <button class="control-btn restart-btn" onclick="restartGame()">重新开始</button>
+                <button class="control-btn sound-btn active" id="soundBtn" onclick="toggleSound()">🔊</button>
             </div>
         </div>
         
@@ -318,6 +427,15 @@
                 <button class="diff-btn active" data-size="9" data-steps="30">简单</button>
                 <button class="diff-btn" data-size="15" data-steps="50">中等</button>
                 <button class="diff-btn" data-size="21" data-steps="80">困难</button>
+            </div>
+        </div>
+        
+        <div class="skin-section">
+            <label>主题皮肤</label>
+            <div class="skin-selector">
+                <button class="skin-btn skin-default active" data-skin="default" title="经典"></button>
+                <button class="skin-btn skin-neon-btn" data-skin="neon" title="霓虹"></button>
+                <button class="skin-btn skin-sunset-btn" data-skin="sunset" title="日落"></button>
             </div>
         </div>
         
@@ -363,6 +481,68 @@
         let isPaused = false;
         let isStarted = false;
         let highScore = parseInt(localStorage.getItem('mazeHighScore') || '0');
+        let soundEnabled = true;
+        let audioContext = null;
+        let currentSkin = 'default';
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioContext;
+        }
+        
+        function playSound(frequency, duration, type = 'sine', volume = 0.1) {
+            if (!soundEnabled) return;
+            
+            const ctx = initAudio();
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(volume, ctx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+            
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + duration);
+        }
+        
+        function playMoveSound() {
+            playSound(400, 0.05, 'square', 0.05);
+        }
+        
+        function playWallSound() {
+            playSound(200, 0.1, 'sawtooth', 0.08);
+        }
+        
+        function playWinSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                setTimeout(() => playSound(freq, 0.2, 'sine', 0.1), i * 100);
+            });
+        }
+        
+        function playFailSound() {
+            playSound(150, 0.3, 'sawtooth', 0.1);
+            setTimeout(() => playSound(100, 0.4, 'sawtooth', 0.1), 150);
+        }
+        
+        function playStartSound() {
+            playSound(880, 0.1, 'sine', 0.08);
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundBtn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('active', soundEnabled);
+            localStorage.setItem('mazeSoundEnabled', soundEnabled.toString());
+        }
         
         function initMaze() {
             maze = [];
@@ -408,11 +588,22 @@
             }
         }
         
+        function getColors() {
+            const root = document.documentElement;
+            return {
+                player: getComputedStyle(root).getPropertyValue('--player-color'),
+                exit: getComputedStyle(root).getPropertyValue('--exit-color'),
+                wall: getComputedStyle(root).getPropertyValue('--wall-color'),
+                bg: getComputedStyle(root).getPropertyValue('--maze-bg')
+            };
+        }
+        
         function drawMaze() {
-            ctx.fillStyle = '#1a1a1a';
+            const colors = getColors();
+            ctx.fillStyle = colors.bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
-            ctx.strokeStyle = '#fff';
+            ctx.strokeStyle = colors.wall;
             ctx.lineWidth = 2;
             
             for (let y = 0; y < MAZE_SIZE; y++) {
@@ -448,12 +639,12 @@
                 }
             }
             
-            ctx.fillStyle = '#28a745';
+            ctx.fillStyle = colors.exit;
             ctx.beginPath();
             ctx.arc(exitPos.x * CELL_SIZE + CELL_SIZE / 2, exitPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
             ctx.fill();
             
-            ctx.fillStyle = '#007bff';
+            ctx.fillStyle = colors.player;
             ctx.beginPath();
             ctx.arc(playerPos.x * CELL_SIZE + CELL_SIZE / 2, playerPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
             ctx.fill();
@@ -465,18 +656,34 @@
             const newX = playerPos.x + dx;
             const newY = playerPos.y + dy;
             
-            if (newX < 0 || newX >= MAZE_SIZE || newY < 0 || newY >= MAZE_SIZE) return;
+            if (newX < 0 || newX >= MAZE_SIZE || newY < 0 || newY >= MAZE_SIZE) {
+                playWallSound();
+                return;
+            }
             
             const currentCell = maze[playerPos.y][playerPos.x];
             
-            if (dx === 1 && currentCell.walls.right) return;
-            if (dx === -1 && currentCell.walls.left) return;
-            if (dy === 1 && currentCell.walls.bottom) return;
-            if (dy === -1 && currentCell.walls.top) return;
+            if (dx === 1 && currentCell.walls.right) {
+                playWallSound();
+                return;
+            }
+            if (dx === -1 && currentCell.walls.left) {
+                playWallSound();
+                return;
+            }
+            if (dy === 1 && currentCell.walls.bottom) {
+                playWallSound();
+                return;
+            }
+            if (dy === -1 && currentCell.walls.top) {
+                playWallSound();
+                return;
+            }
             
             playerPos.x = newX;
             playerPos.y = newY;
             steps++;
+            playMoveSound();
             
             updateUI();
             drawMaze();
@@ -493,9 +700,11 @@
                     localStorage.setItem('mazeHighScore', highScore.toString());
                     document.getElementById('highScore').textContent = highScore;
                 }
+                playWinSound();
                 showModal(true, finalScore, finalScore >= highScore);
             } else if (steps >= MAX_STEPS) {
                 gameOver = true;
+                playFailSound();
                 showModal(false, 0, false);
             }
         }
@@ -545,6 +754,7 @@
                 
                 updateUI();
                 drawMaze();
+                playStartSound();
             }
         }
         
@@ -580,12 +790,34 @@
             
             updateUI();
             drawMaze();
+            playStartSound();
+        }
+        
+        function changeSkin(skin) {
+            const root = document.documentElement;
+            root.classList.remove('skin-neon', 'skin-sunset');
+            
+            if (skin !== 'default') {
+                root.classList.add(`skin-${skin}`);
+            }
+            
+            currentSkin = skin;
+            localStorage.setItem('mazeSkin', skin);
+            drawMaze();
         }
         
         document.querySelectorAll('.diff-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+            });
+        });
+        
+        document.querySelectorAll('.skin-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.skin-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                changeSkin(btn.dataset.skin);
             });
         });
         
@@ -626,10 +858,22 @@
             }
         });
         
-        document.getElementById('highScore').textContent = highScore;
-        
         initMaze();
         generateMaze(0, 0);
+        
+        soundEnabled = localStorage.getItem('mazeSoundEnabled') !== 'false';
+        document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundBtn').classList.toggle('active', soundEnabled);
+        
+        currentSkin = localStorage.getItem('mazeSkin') || 'default';
+        const skinBtn = document.querySelector(`.skin-btn[data-skin="${currentSkin}"]`);
+        if (skinBtn) {
+            document.querySelectorAll('.skin-btn').forEach(b => b.classList.remove('active'));
+            skinBtn.classList.add('active');
+            changeSkin(currentSkin);
+        }
+        
+        document.getElementById('highScore').textContent = highScore;
         drawMaze();
     </script>
 </body>
