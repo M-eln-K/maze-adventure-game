@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>迷宫冒险游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .score-info {
+            display: flex;
+            gap: 30px;
+        }
+
+        .score-info div {
+            text-align: center;
+        }
+
+        .score-info span {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-info strong {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .game-area {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            background: #1a1a1a;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .instructions p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .instructions .keys {
+            display: inline-flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .instructions .key {
+            background: #333;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .modal.success h2 {
+            color: #28a745;
+        }
+
+        .modal.fail h2 {
+            color: #dc3545;
+        }
+
+        .modal p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .modal .final-score {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="score-info">
+                <div>
+                    <span>步数</span>
+                    <strong id="steps">0</strong>
+                </div>
+                <div>
+                    <span>剩余</span>
+                    <strong id="remaining">50</strong>
+                </div>
+                <div>
+                    <span>分数</span>
+                    <strong id="score">0</strong>
+                </div>
+            </div>
+            <button class="restart-btn" onclick="restartGame()">重新开始</button>
+        </div>
+        
+        <div class="game-area">
+            <canvas id="mazeCanvas" width="400" height="400"></canvas>
+        </div>
+        
+        <div class="instructions">
+            <p>使用键盘方向键或 WASD 移动蓝色玩家到绿色出口</p>
+            <div class="keys">
+                <span class="key">W</span>
+                <span class="key">A</span>
+                <span class="key">S</span>
+                <span class="key">D</span>
+            </div>
+            <div class="keys" style="margin-top: 5px;">
+                <span class="key">↑</span>
+                <span class="key">←</span>
+                <span class="key">↓</span>
+                <span class="key">→</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mazeCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const MAZE_SIZE = 15;
+        const CELL_SIZE = canvas.width / MAZE_SIZE;
+        const MAX_STEPS = 50;
+        
+        let maze = [];
+        let playerPos = { x: 0, y: 0 };
+        let exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
+        let steps = 0;
+        let gameOver = false;
+        
+        function initMaze() {
+            maze = [];
+            for (let y = 0; y < MAZE_SIZE; y++) {
+                maze[y] = [];
+                for (let x = 0; x < MAZE_SIZE; x++) {
+                    maze[y][x] = {
+                        walls: { top: true, right: true, bottom: true, left: true },
+                        visited: false
+                    };
+                }
+            }
+        }
+        
+        function generateMaze(x, y) {
+            maze[y][x].visited = true;
+            
+            const directions = [
+                { dx: 0, dy: -1, wall: 'top', opposite: 'bottom' },
+                { dx: 1, dy: 0, wall: 'right', opposite: 'left' },
+                { dx: 0, dy: 1, wall: 'bottom', opposite: 'top' },
+                { dx: -1, dy: 0, wall: 'left', opposite: 'right' }
+            ];
+            
+            shuffleArray(directions);
+            
+            for (const dir of directions) {
+                const nx = x + dir.dx;
+                const ny = y + dir.dy;
+                
+                if (nx >= 0 && nx < MAZE_SIZE && ny >= 0 && ny < MAZE_SIZE && !maze[ny][nx].visited) {
+                    maze[y][x].walls[dir.wall] = false;
+                    maze[ny][nx].walls[dir.opposite] = false;
+                    generateMaze(nx, ny);
+                }
+            }
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        function drawMaze() {
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            
+            for (let y = 0; y < MAZE_SIZE; y++) {
+                for (let x = 0; x < MAZE_SIZE; x++) {
+                    const cell = maze[y][x];
+                    const px = x * CELL_SIZE;
+                    const py = y * CELL_SIZE;
+                    
+                    if (cell.walls.top) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px + CELL_SIZE, py);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.right) {
+                        ctx.beginPath();
+                        ctx.moveTo(px + CELL_SIZE, py);
+                        ctx.lineTo(px + CELL_SIZE, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.bottom) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py + CELL_SIZE);
+                        ctx.lineTo(px + CELL_SIZE, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                    if (cell.walls.left) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px, py + CELL_SIZE);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            ctx.fillStyle = '#28a745';
+            ctx.beginPath();
+            ctx.arc(exitPos.x * CELL_SIZE + CELL_SIZE / 2, exitPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#007bff';
+            ctx.beginPath();
+            ctx.arc(playerPos.x * CELL_SIZE + CELL_SIZE / 2, playerPos.y * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE / 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function movePlayer(dx, dy) {
+            if (gameOver) return;
+            
+            const newX = playerPos.x + dx;
+            const newY = playerPos.y + dy;
+            
+            if (newX < 0 || newX >= MAZE_SIZE || newY < 0 || newY >= MAZE_SIZE) return;
+            
+            const currentCell = maze[playerPos.y][playerPos.x];
+            
+            if (dx === 1 && currentCell.walls.right) return;
+            if (dx === -1 && currentCell.walls.left) return;
+            if (dy === 1 && currentCell.walls.bottom) return;
+            if (dy === -1 && currentCell.walls.top) return;
+            
+            playerPos.x = newX;
+            playerPos.y = newY;
+            steps++;
+            
+            updateUI();
+            drawMaze();
+            
+            checkWin();
+        }
+        
+        function checkWin() {
+            if (playerPos.x === exitPos.x && playerPos.y === exitPos.y) {
+                gameOver = true;
+                const finalScore = (MAX_STEPS - steps) * 10;
+                showModal(true, finalScore);
+            } else if (steps >= MAX_STEPS) {
+                gameOver = true;
+                showModal(false, 0);
+            }
+        }
+        
+        function updateUI() {
+            document.getElementById('steps').textContent = steps;
+            document.getElementById('remaining').textContent = MAX_STEPS - steps;
+            document.getElementById('score').textContent = Math.max(0, (MAX_STEPS - steps) * 10);
+        }
+        
+        function showModal(success, score) {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            
+            const modal = document.createElement('div');
+            modal.className = `modal ${success ? 'success' : 'fail'}`;
+            
+            modal.innerHTML = `
+                <h2>${success ? '🎉 恭喜通关！' : '😢 游戏结束'}</h2>
+                <p>${success ? '你成功找到了出口！' : '步数已用尽，再试一次吧！'}</p>
+                ${success ? `<p>最终得分: <span class="final-score">${score}</span></p>` : ''}
+                <button class="restart-btn" style="margin-top: 10px;" onclick="restartGame(); document.querySelector('.modal-overlay').remove();">
+                    重新开始
+                </button>
+            `;
+            
+            overlay.appendChild(modal);
+            document.body.appendChild(overlay);
+        }
+        
+        function restartGame() {
+            initMaze();
+            generateMaze(0, 0);
+            playerPos = { x: 0, y: 0 };
+            exitPos = { x: MAZE_SIZE - 1, y: MAZE_SIZE - 1 };
+            steps = 0;
+            gameOver = false;
+            updateUI();
+            drawMaze();
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            switch (e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    e.preventDefault();
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    e.preventDefault();
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    e.preventDefault();
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    e.preventDefault();
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+        
+        restartGame();
+    </script>
+</body>
+</html>
