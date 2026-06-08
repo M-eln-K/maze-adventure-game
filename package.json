@@ -4,7 +4,7 @@
   "description": "一个纯前端迷宫冒险游戏",
   "main": "index.html",
   "scripts": {
-    "deploy": "gh-pages -d ."
+    "deploy": "gh-pages -d dist"
   },
   "keywords": ["maze", "game", "canvas"],
   "author": "",
