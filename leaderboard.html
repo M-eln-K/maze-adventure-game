@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>迷宫冒险 - 排行榜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .sort-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .sort-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .sort-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .leaderboard {
+            list-style: none;
+        }
+        
+        .leaderboard li {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
+        
+        .leaderboard li:hover {
+            background: #f8f9fa;
+        }
+        
+        .leaderboard li:last-child {
+            border-bottom: none;
+        }
+        
+        .rank {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .rank.gold { background: #FFD700; color: #8B6914; }
+        .rank.silver { background: #C0C0C0; color: #4a4a4a; }
+        .rank.bronze { background: #CD7F32; color: #5D4E37; }
+        .rank.other { background: #eee; color: #666; }
+        
+        .player-info {
+            flex: 1;
+        }
+        
+        .player-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .player-date {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn.danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏅 排行榜</h1>
+            <p>查看所有玩家的成绩记录</p>
+        </div>
+        
+        <div class="card">
+            <div class="sort-buttons">
+                <button class="sort-btn active" onclick="sortLeaderboard('score')">按分数</button>
+                <button class="sort-btn" onclick="sortLeaderboard('date')">按时间</button>
+                <button class="sort-btn" onclick="sortLeaderboard('steps')">按步数</button>
+            </div>
+            
+            <ul class="leaderboard" id="leaderboardList"></ul>
+            
+            <button class="btn danger" onclick="clearLeaderboard()">清空记录</button>
+            <button class="btn" onclick="goBack()">返回游戏</button>
+        </div>
+    </div>
+
+    <script>
+        let leaderboard = [];
+        
+        function loadLeaderboard() {
+            const saved = localStorage.getItem('mazeLeaderboard');
+            leaderboard = saved ? JSON.parse(saved) : [];
+            renderLeaderboard();
+        }
+        
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboardList');
+            
+            if (leaderboard.length === 0) {
+                list.innerHTML = `
+                    <li class="empty-state">
+                        <div class="icon">📊</div>
+                        <p>暂无记录</p>
+                        <p style="font-size: 12px;">完成关卡后会在这里显示成绩</p>
+                    </li>
+                `;
+                return;
+            }
+            
+            list.innerHTML = leaderboard.map((entry, index) => {
+                const rankClass = index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : 'other';
+                return `
+                    <li>
+                        <span class="rank ${rankClass}">#${index + 1}</span>
+                        <div class="player-info">
+                            <div class="player-name">${entry.name || '玩家'}</div>
+                            <div class="player-date">${entry.date} | ${entry.steps}步</div>
+                        </div>
+                        <span class="score">${entry.score}</span>
+                    </li>
+                `;
+            }).join('');
+        }
+        
+        function sortLeaderboard(sortBy) {
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            switch(sortBy) {
+                case 'score':
+                    leaderboard.sort((a, b) => b.score - a.score);
+                    break;
+                case 'date':
+                    leaderboard.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    break;
+                case 'steps':
+                    leaderboard.sort((a, b) => a.steps - b.steps);
+                    break;
+            }
+            
+            localStorage.setItem('mazeLeaderboard', JSON.stringify(leaderboard));
+            renderLeaderboard();
+        }
+        
+        function clearLeaderboard() {
+            if (confirm('确定要清空所有记录吗？')) {
+                leaderboard = [];
+                localStorage.removeItem('mazeLeaderboard');
+                renderLeaderboard();
+            }
+        }
+        
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        loadLeaderboard();
+    </script>
+</body>
+</html>

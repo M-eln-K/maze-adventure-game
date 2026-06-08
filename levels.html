@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>迷宫冒险 - 关卡选择</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+        }
+        
+        .progress-info {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 8px;
+            transition: width 0.5s ease;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+        
+        .level-btn {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .level-btn.locked {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .level-btn.unlocked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .level-btn.unlocked:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .level-btn.current {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #8B6914;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .level-btn.completed {
+            position: relative;
+        }
+        
+        .level-btn.completed::after {
+            content: '✓';
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .level-number {
+            font-size: 18px;
+        }
+        
+        .level-size {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn.danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 关卡选择</h1>
+            <p>选择一个关卡开始挑战</p>
+        </div>
+        
+        <div class="progress-info">
+            <div>已解锁: <strong id="unlockedText">0/20</strong></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div>当前关卡: <strong id="currentLevelText">第1关</strong></div>
+        </div>
+        
+        <div class="card">
+            <div class="levels-grid" id="levelsGrid"></div>
+            
+            <button class="btn danger" onclick="resetProgress()">重置进度</button>
+            <button class="btn" onclick="goBack()">返回游戏</button>
+        </div>
+    </div>
+
+    <script>
+        const LEVELS = [
+            { size: 5 }, { size: 5 }, { size: 7 }, { size: 7 }, { size: 9 },
+            { size: 9 }, { size: 11 }, { size: 11 }, { size: 13 }, { size: 13 },
+            { size: 15 }, { size: 15 }, { size: 17 }, { size: 17 }, { size: 19 },
+            { size: 19 }, { size: 21 }, { size: 21 }, { size: 23 }, { size: 23 }
+        ];
+        
+        let currentLevel = 0;
+        let unlockedLevel = 1;
+        
+        function loadLevelData() {
+            currentLevel = parseInt(localStorage.getItem('mazeLevel') || '0');
+            unlockedLevel = parseInt(localStorage.getItem('mazeUnlocked') || '1');
+            
+            // 确保数据有效
+            if (isNaN(currentLevel) || currentLevel < 0 || currentLevel >= LEVELS.length) {
+                currentLevel = 0;
+            }
+            if (isNaN(unlockedLevel) || unlockedLevel < 1 || unlockedLevel > LEVELS.length) {
+                unlockedLevel = 1;
+            }
+            
+            renderLevels();
+            updateProgress();
+        }
+        
+        function renderLevels() {
+            const grid = document.getElementById('levelsGrid');
+            grid.innerHTML = '';
+            
+            LEVELS.forEach((level, index) => {
+                const isLocked = index >= unlockedLevel;
+                const isCurrent = index === currentLevel;
+                
+                const btn = document.createElement('button');
+                btn.className = `level-btn ${isLocked ? 'locked' : 'unlocked'} ${isCurrent ? 'current' : ''}`;
+                
+                if (index < unlockedLevel - 1) {
+                    btn.classList.add('completed');
+                }
+                
+                btn.innerHTML = `
+                    <span class="level-number">${isLocked ? '🔒' : index + 1}</span>
+                    <span class="level-size">${level.size}×${level.size}</span>
+                `;
+                
+                if (!isLocked) {
+                    btn.onclick = () => selectLevel(index);
+                }
+                
+                grid.appendChild(btn);
+            });
+        }
+        
+        function selectLevel(index) {
+            currentLevel = index;
+            localStorage.setItem('mazeLevel', index.toString());
+            window.location.href = 'index.html';
+        }
+        
+        function updateProgress() {
+            const percent = (unlockedLevel / LEVELS.length) * 100;
+            document.getElementById('unlockedText').textContent = `${unlockedLevel}/${LEVELS.length}`;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+            document.getElementById('currentLevelText').textContent = `第${currentLevel + 1}关`;
+        }
+        
+        function resetProgress() {
+            if (confirm('确定要重置所有关卡进度吗？这将清除所有关卡解锁记录！')) {
+                localStorage.setItem('mazeLevel', '0');
+                localStorage.setItem('mazeUnlocked', '1');
+                currentLevel = 0;
+                unlockedLevel = 1;
+                renderLevels();
+                updateProgress();
+            }
+        }
+        
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        loadLevelData();
+    </script>
+</body>
+</html>
